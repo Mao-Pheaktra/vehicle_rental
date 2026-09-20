@@ -1,5 +1,7 @@
 package org.example.vehicles_rental.security;
 
+import io.jsonwebtoken.ExpiredJwtException;
+import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -35,14 +37,16 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
         String token = authHeader.substring(7);
 
-        String email = jwtService.extractEmail(token);
+        try {
 
-        if (email != null &&
-                SecurityContextHolder.getContext().getAuthentication() == null) {
+            String email = jwtService.extractEmail(token);
 
-            UserDetails userDetails = profileServie.loadUserByUsername(email);
+            if (email != null &&
+                    SecurityContextHolder.getContext().getAuthentication() == null) {
 
-            if (jwtService.isTokenValid(token, userDetails)) {
+                UserDetails userDetails = profileServie.loadUserByUsername(email);
+
+                if (jwtService.isTokenValid(token, userDetails)) {
 
                     UsernamePasswordAuthenticationToken authenticationToken =
                             new UsernamePasswordAuthenticationToken(
@@ -63,7 +67,18 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 }
 
             }
+        } catch (ExpiredJwtException e) {
+
+            SecurityContextHolder.clearContext();
+
+        } catch (JwtException | IllegalArgumentException e){
+
+            SecurityContextHolder.clearContext();
+
+        }
+
         filterChain.doFilter(request, response);
+
         }
     }
 

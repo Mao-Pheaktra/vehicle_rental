@@ -13,6 +13,7 @@ import java.time.LocalDateTime;
 @Builder
 public class Vehicle_imageResponse {
     private Long id;
+    private Long vehicle_id;
     private String vehicle_name;
     private String image;
     private LocalDateTime created_at;
