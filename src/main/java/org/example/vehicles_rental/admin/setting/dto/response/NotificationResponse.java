@@ -1,5 +1,6 @@
 package org.example.vehicles_rental.admin.setting.dto.response;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -19,6 +20,7 @@ public class NotificationResponse {
 
     private String type;
 
+    @JsonProperty("isRead")
     private boolean isRead;
 
     private LocalDateTime createdAt;

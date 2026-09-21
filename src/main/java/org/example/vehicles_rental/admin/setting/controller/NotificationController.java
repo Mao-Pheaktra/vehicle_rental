@@ -22,4 +22,15 @@ public class NotificationController {
     public ApiResponse<List<NotificationResponse>> getNotifications(@PathVariable Long userId){
         return new ApiResponse<>("Get notification successfully", 200 ,notificationService.getNotifications(userId));
     }
+
+    @GetMapping("/{userId}/count")
+    public ApiResponse<Long> getUnreadCount(
+            @PathVariable Long userId
+    ) {
+        return new ApiResponse<>(
+                "Get unread notification count successfully",
+                200,
+                notificationService.getUnreadCount(userId)
+        );
+    }
 }

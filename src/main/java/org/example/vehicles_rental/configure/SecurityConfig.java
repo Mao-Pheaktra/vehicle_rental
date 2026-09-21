@@ -122,7 +122,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PUT, "/api/admin/setting/general").hasRole("ADMIN")
 
                         // NOTIFICATION SETTINGS - ADMIN
-                        .requestMatchers(HttpMethod.GET, "/api/admin/setting/notification").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/admin/setting/notification").permitAll()
                         .requestMatchers(HttpMethod.PUT, "/api/admin/setting/notification").hasRole("ADMIN")
 
                         // SECURITY SETTINGS - ADMIN
@@ -134,7 +134,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PUT, "/api/admin/setting/payment").hasRole("ADMIN")
 
                         // NOTIFICATION - ADMIN
-                        .requestMatchers(HttpMethod.GET, "/api/admin/notification/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/admin/notification/**").permitAll()
 
                         // CUSTOMIZER - ADMIN
 // CUSTOMIZER - ADMIN

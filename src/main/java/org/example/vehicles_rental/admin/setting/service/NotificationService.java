@@ -23,4 +23,6 @@ public interface NotificationService {
     void notifyDailySummary();
 
     List<NotificationResponse> getNotifications(Long userId);
+
+    long getUnreadCount(Long userId);
 }

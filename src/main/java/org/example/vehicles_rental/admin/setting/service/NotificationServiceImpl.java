@@ -3,15 +3,12 @@ package org.example.vehicles_rental.admin.setting.service;
 import lombok.RequiredArgsConstructor;
 import org.example.vehicles_rental.admin.setting.dto.response.NotificationResponse;
 import org.example.vehicles_rental.admin.setting.entity.Notification;
-import org.example.vehicles_rental.admin.setting.entity.NotificationSettings;
 import org.example.vehicles_rental.admin.setting.repository.NotificationRepository;
-import org.example.vehicles_rental.admin.setting.repository.NotificationSettingsRepository;
 import org.example.vehicles_rental.entity.Booking;
 import org.example.vehicles_rental.entity.Payment;
 import org.example.vehicles_rental.entity.User;
 import org.example.vehicles_rental.entity.Vehicle;
 import org.example.vehicles_rental.enums.Role;
-import org.example.vehicles_rental.exception.NotFoundException;
 import org.example.vehicles_rental.repository.UserRepository;
 import org.springframework.stereotype.Service;
 
@@ -20,18 +17,17 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-public class NotificationServiceImpl implements NotificationService{
-    private final NotificationSettingsRepository settingsRepository;
+public class NotificationServiceImpl implements NotificationService {
+
     private final NotificationRepository notificationRepository;
     private final UserRepository userRepository;
+
+    // =========================================================
+    // NEW BOOKING
+    // =========================================================
+
     @Override
     public void notifyNewBooking(Booking booking) {
-
-        NotificationSettings settings = getSettings();
-
-        if (!settings.isNewBooking()) {
-            return;
-        }
 
         List<User> admins = userRepository.findByRole(Role.ADMIN);
 
@@ -53,14 +49,13 @@ public class NotificationServiceImpl implements NotificationService{
             notificationRepository.save(notification);
         }
     }
+
+    // =========================================================
+    // PAYMENT RECEIVED
+    // =========================================================
+
     @Override
     public void notifyPaymentReceived(Payment payment) {
-
-        NotificationSettings settings = getSettings();
-
-        if (!settings.isPaymentReceived()) {
-            return;
-        }
 
         List<User> admins =
                 userRepository.findByRole(Role.ADMIN);
@@ -83,15 +78,12 @@ public class NotificationServiceImpl implements NotificationService{
         }
     }
 
+    // =========================================================
+    // BOOKING CANCELLED
+    // =========================================================
+
     @Override
-    public void notifyBookingCancellation(
-            Booking booking) {
-
-        NotificationSettings settings = getSettings();
-
-        if (!settings.isBookingCancellation()) {
-            return;
-        }
+    public void notifyBookingCancellation(Booking booking) {
 
         List<User> admins =
                 userRepository.findByRole(Role.ADMIN);
@@ -113,14 +105,13 @@ public class NotificationServiceImpl implements NotificationService{
             notificationRepository.save(notification);
         }
     }
+
+    // =========================================================
+    // NEW USER REGISTRATION
+    // =========================================================
+
     @Override
     public void notifyNewUserRegistration(User user) {
-
-        NotificationSettings settings = getSettings();
-
-        if (!settings.isNewUserRegistration()) {
-            return;
-        }
 
         List<User> admins =
                 userRepository.findByRole(Role.ADMIN);
@@ -142,14 +133,13 @@ public class NotificationServiceImpl implements NotificationService{
             notificationRepository.save(notification);
         }
     }
+
+    // =========================================================
+    // LOW VEHICLE AVAILABILITY
+    // =========================================================
+
     @Override
     public void notifyLowAvailability(Vehicle vehicle) {
-
-        NotificationSettings settings = getSettings();
-
-        if (!settings.isLowAvailabilityAlert()) {
-            return;
-        }
 
         List<User> admins =
                 userRepository.findByRole(Role.ADMIN);
@@ -172,14 +162,13 @@ public class NotificationServiceImpl implements NotificationService{
             notificationRepository.save(notification);
         }
     }
+
+    // =========================================================
+    // DAILY SUMMARY
+    // =========================================================
+
     @Override
     public void notifyDailySummary() {
-
-        NotificationSettings settings = getSettings();
-
-        if (!settings.isDailySummaryReport()) {
-            return;
-        }
 
         List<User> admins =
                 userRepository.findByRole(Role.ADMIN);
@@ -200,15 +189,11 @@ public class NotificationServiceImpl implements NotificationService{
             notificationRepository.save(notification);
         }
     }
-    private NotificationSettings getSettings() {
 
-        return settingsRepository.findById(1L)
-                .orElseThrow(() ->
-                        new NotFoundException(
-                                "Notification settings not found"
-                        )
-                );
-    }
+    // =========================================================
+    // GET ALL NOTIFICATIONS
+    // =========================================================
+
     @Override
     public List<NotificationResponse> getNotifications(Long userId) {
 
@@ -229,5 +214,14 @@ public class NotificationServiceImpl implements NotificationService{
                 .toList();
     }
 
+    // =========================================================
+    // GET UNREAD COUNT
+    // =========================================================
 
+    @Override
+    public long getUnreadCount(Long userId) {
+
+        return notificationRepository
+                .countByUserIdAndIsReadFalse(userId);
+    }
 }

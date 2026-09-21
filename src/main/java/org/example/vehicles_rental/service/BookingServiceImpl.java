@@ -13,9 +13,13 @@ import org.example.vehicles_rental.exception.InvalidBooking;
 import org.example.vehicles_rental.exception.UserNotFound;
 import org.example.vehicles_rental.exception.VehicleNotFound;
 import org.example.vehicles_rental.repository.BookingRepository;
+import org.example.vehicles_rental.repository.PaymentRepository;
 import org.example.vehicles_rental.repository.UserRepository;
 import org.example.vehicles_rental.repository.VehicleRepository;
 import org.springframework.stereotype.Service;
+import org.example.vehicles_rental.entity.Payment;
+import org.example.vehicles_rental.enums.PaymentStatus;
+import org.example.vehicles_rental.repository.PaymentRepository;
 
 import java.math.BigDecimal;
 import java.time.temporal.ChronoUnit;
@@ -28,6 +32,7 @@ public class BookingServiceImpl implements BookingService {
     private final BookingRepository bookingRepository;
     private final UserRepository userRepository;
     private final VehicleRepository vehicleRepository;
+    private final PaymentRepository paymentRepository;
     private final NotificationService notificationService;
     private final TelegramNotificationService telegramNotificationService;
 
@@ -68,7 +73,12 @@ public class BookingServiceImpl implements BookingService {
         booking.setTotalPrice(totalPrice);
         booking.setStatus(BookingStatus.PENDING);
         Booking saved = bookingRepository.save(booking);
-        telegramNotificationService.notifyNewBooking(booking);
+        try {
+            telegramNotificationService.notifyNewBooking(saved);
+        } catch (Exception e) {
+            System.out.println("Telegram booking notification failed:");
+            e.printStackTrace();
+        }
 
         try {
             notificationService.notifyNewBooking(saved);
@@ -170,8 +180,14 @@ public class BookingServiceImpl implements BookingService {
                 .orElseThrow(() -> new BookingNotFound(id));
         bookingRepository.delete(booking);
     }
-    
+
     private BookingResponse mapToResponse(Booking booking) {
+
+        PaymentStatus paymentStatus = paymentRepository
+                .findByBookingId(booking.getId())
+                .map(Payment::getPaymentStatus)
+                .orElse(null);
+
         return new BookingResponse(
                 booking.getId(),
                 booking.getUser().getId(),
@@ -182,7 +198,8 @@ public class BookingServiceImpl implements BookingService {
                 booking.getReturnDate(),
                 booking.getTotalDays(),
                 booking.getTotalPrice(),
-                booking.getStatus()
+                booking.getStatus(),
+                paymentStatus
         );
     }
     @Override

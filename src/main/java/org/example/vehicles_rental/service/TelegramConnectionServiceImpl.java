@@ -1,4 +1,4 @@
-package org.example.vehicles_rental.service.impl;
+package org.example.vehicles_rental.service;
 
 import lombok.RequiredArgsConstructor;
 import org.example.vehicles_rental.configure.TelegramConfig;

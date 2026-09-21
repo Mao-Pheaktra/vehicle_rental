@@ -52,14 +52,10 @@ public class TelegramBotServiceImpl implements TelegramBotService {
         }
 
         if (!messageText.startsWith("/start")) {
-            sendMessage(
-                    chatId,
-                    "Welcome to Vehicle Rental! Please use the Connect Telegram button from the website."
-            );
             return;
         }
 
-        String[] parts = messageText.split(" ");
+        String[] parts = messageText.trim().split("\\s+");
 
         if (parts.length < 2) {
             sendMessage(
