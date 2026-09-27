@@ -33,7 +33,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
 import java.math.BigDecimal;
-
+import java.util.Optional;
 import java.time.LocalDateTime;
 import java.util.Map;
 
@@ -543,9 +543,57 @@ public class BakongPaymentService {
                 );
             }
 
-            // CHECK DUPLICATE PAYMENT
-            if (paymentRepository.existsByBookingId(request.getBookingId())) {
-                throw new PaymentAlreadyExists(request.getBookingId());
+// CHECK EXISTING PAYMENT
+            Optional<Payment> existingPayment =
+                    paymentRepository.findByBookingId(request.getBookingId());
+
+            if (existingPayment.isPresent()) {
+
+                Payment payment = existingPayment.get();
+
+                // =========================
+                // ALREADY PAID
+                // =========================
+                if (payment.getPaymentStatus() == PaymentStatus.PAID) {
+
+                    BakongPaymentResponse result = toResponse(payment);
+
+                    result.setMessage("Payment already completed");
+
+                    return result;
+                }
+
+                // =========================
+                // EXISTING QR STILL VALID
+                // =========================
+                if (payment.getPaymentStatus() == PaymentStatus.PENDING &&
+                        payment.getExpiresAt() != null &&
+                        LocalDateTime.now().isBefore(payment.getExpiresAt())) {
+
+                    log.info(
+                            "Returning existing Bakong QR: paymentId={}, bookingId={}",
+                            payment.getId(),
+                            request.getBookingId()
+                    );
+
+                    BakongPaymentResponse result = toResponse(payment);
+
+                    result.setMessage(
+                            "Existing Bakong QR returned successfully"
+                    );
+
+                    return result;
+                }
+
+                // =========================
+                // EXISTING QR EXPIRED
+                // =========================
+                if (payment.getPaymentStatus() == PaymentStatus.PENDING) {
+
+                    payment.setPaymentStatus(PaymentStatus.EXPIRED);
+
+                    paymentRepository.save(payment);
+                }
             }
 
             // BILL NUMBER

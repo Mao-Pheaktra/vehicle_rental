@@ -20,6 +20,7 @@ import org.springframework.stereotype.Service;
 import org.example.vehicles_rental.entity.Payment;
 import org.example.vehicles_rental.enums.PaymentStatus;
 import org.example.vehicles_rental.repository.PaymentRepository;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.temporal.ChronoUnit;
@@ -51,7 +52,8 @@ public class BookingServiceImpl implements BookingService {
                 request.getReturnDate(),
                 List.of(
                         BookingStatus.PENDING,
-                        BookingStatus.CONFIRMED
+                        BookingStatus.CONFIRMED,
+                        BookingStatus.RENTED
                 )
         );
        if (alreadyBooked){
@@ -141,7 +143,8 @@ public class BookingServiceImpl implements BookingService {
                         booking.getReturnDate(),
                         List.of(
                                 BookingStatus.PENDING,
-                                BookingStatus.CONFIRMED
+                                BookingStatus.CONFIRMED,
+                                BookingStatus.RENTED
                         )
                 );
 
@@ -173,6 +176,36 @@ public class BookingServiceImpl implements BookingService {
         }
 
         return mapToResponse(updated);
+    }
+    @Override
+    @Transactional
+    public BookingResponse cancel(Long id) {
+
+        Booking booking = bookingRepository.findById(id)
+                .orElseThrow(() -> new BookingNotFound(id));
+
+        if (booking.getStatus() == BookingStatus.CANCELLED) {
+            throw new InvalidBooking("Booking is already cancelled");
+        }
+
+        booking.setStatus(BookingStatus.CANCELLED);
+
+        Booking cancelled = bookingRepository.save(booking);
+
+        try {
+            notificationService.notifyBookingCancellation(cancelled);
+        } catch (Exception e) {
+            System.out.println("Notification failed: " + e.getMessage());
+        }
+
+        try {
+            telegramNotificationService.notifyBookingCancelled(cancelled);
+        } catch (Exception e) {
+            System.out.println("Telegram cancellation notification failed:");
+            e.printStackTrace();
+        }
+
+        return mapToResponse(cancelled);
     }
     @Override
     public void delete(Long id) {
@@ -210,4 +243,20 @@ public class BookingServiceImpl implements BookingService {
                 .map(this::mapToResponse)
                 .toList();
     }
+
+    @Override
+    public List<BookingResponse> getVehicleBookings(Long vehicleId) {
+
+        return bookingRepository.findByVehicleId(vehicleId)
+                .stream()
+                .filter(booking ->
+                        booking.getStatus() == BookingStatus.PENDING
+                                || booking.getStatus() == BookingStatus.CONFIRMED
+                                || booking.getStatus() == BookingStatus.RENTED
+                )
+                .map(this::mapToResponse)
+                .toList();
+    }
+
+
 }

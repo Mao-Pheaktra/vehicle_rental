@@ -10,6 +10,9 @@ public interface BookingService {
     BookingResponse getById(Long id);
     List<BookingResponse> getAll();
     BookingResponse update(Long id, BookingRequest request);
+    BookingResponse cancel(Long id);
     void delete(Long id);
     List<BookingResponse> getMyBookings(Long userId);
+    List<BookingResponse> getVehicleBookings(Long vehicleId);
+
 }

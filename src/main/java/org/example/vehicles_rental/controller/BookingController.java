@@ -50,6 +50,18 @@ public class BookingController {
                 )
         );
     }
+    @GetMapping("/vehicle/{vehicleId}/availability")
+    public ResponseEntity<ApiResponse<List<BookingResponse>>> getVehicleAvailability(
+            @PathVariable Long vehicleId) {
+
+        return ResponseEntity.ok(
+                new ApiResponse<>(
+                        "Vehicle availability retrieved successfully",
+                        200,
+                        bookingService.getVehicleBookings(vehicleId)
+                )
+        );
+    }
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<BookingResponse>> getById(
             @PathVariable Long id) {
@@ -69,6 +81,18 @@ public class BookingController {
         bookingService.delete(id);
         return ResponseEntity.ok(
                 new ApiResponse<>("Booking deleted successfully",200, null));
+    }
+    @PutMapping("/{id}/cancel")
+    public ResponseEntity<ApiResponse<BookingResponse>> cancel(
+            @PathVariable Long id) {
+
+        return ResponseEntity.ok(
+                new ApiResponse<>(
+                        "Booking cancelled successfully",
+                        200,
+                        bookingService.cancel(id)
+                )
+        );
     }
 
 }

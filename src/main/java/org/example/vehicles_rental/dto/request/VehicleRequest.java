@@ -5,6 +5,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.example.vehicles_rental.enums.Status;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -17,7 +18,7 @@ public class VehicleRequest {
     private Long category_id;
     private Long brand_id;
     private String name;
-    private String mainImage;
+    private MultipartFile mainImage;
     private String model;
     private Integer year;
     private String plate_number;

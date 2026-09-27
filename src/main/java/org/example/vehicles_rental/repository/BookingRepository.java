@@ -15,7 +15,7 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
 
     List<Booking> findByUserId(Long userId);
 //
-//    List<Booking> findByVehicleId(Long vehicleId);
+    List<Booking> findByVehicleId(Long vehicleId);
 //
 //    List<Booking> findByStatus(String status);
 
