@@ -66,7 +66,7 @@ public class SecurityConfig {
                         // BOOKINGS - ADMIN
                         .requestMatchers(HttpMethod.GET, "/api/bookings/**").authenticated()
                         .requestMatchers(HttpMethod.POST, "/api/bookings/**").hasAnyRole("CLIENT", "ADMIN")
-                        .requestMatchers(HttpMethod.PUT, "/{id}/cancel").hasAnyRole("CLIENT", "ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/bookings/*/cancel").authenticated()
                         .requestMatchers(HttpMethod.DELETE, "/api/bookings/**").hasAnyRole("CLIENT", "ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/bookings/**").hasRole("ADMIN")
 
